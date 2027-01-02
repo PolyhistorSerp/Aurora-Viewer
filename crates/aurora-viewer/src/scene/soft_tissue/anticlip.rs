@@ -237,7 +237,11 @@ impl SoftTissueState {
             for (side, hp, kp) in [(1.0_f32, hip_l, knee_l), (-1.0_f32, hip_r, knee_r)] {
                 if let (Some(ha), Some(hb)) = (j_pos(pal, hp), j_pos(pal, kp)) {
                     let q = j_rot(pal, hp);
-                    let off = q * Vec3::new(settings.thighs.offset[0], settings.thighs.offset[1] * side, settings.thighs.offset[2]);
+                    let off = q * Vec3::new(
+                        settings.thighs.offset[0],
+                        settings.thighs.offset[1] * side,
+                        settings.thighs.offset[2],
+                    );
                     let ra = 0.074 * thigh_s * settings.thighs.contact_radius_scale * clear * core;
                     let rb = 0.054 * thigh_s * settings.thighs.contact_radius_scale * clear * core;
                     let sa = (0.074 * thigh_s * settings.thighs.contact_radius_scale * clear * 0.88).max(ra);
@@ -258,7 +262,11 @@ impl SoftTissueState {
             for (side, kp, ap) in [(1.0_f32, knee_l, ank_l), (-1.0_f32, knee_r, ank_r)] {
                 if let (Some(ka), Some(kb)) = (j_pos(pal, kp), j_pos(pal, ap)) {
                     let q = j_rot(pal, kp);
-                    let off = q * Vec3::new(settings.calves.offset[0], settings.calves.offset[1] * side, settings.calves.offset[2]);
+                    let off = q * Vec3::new(
+                        settings.calves.offset[0],
+                        settings.calves.offset[1] * side,
+                        settings.calves.offset[2],
+                    );
                     let ra = 0.052 * thigh_s * settings.calves.contact_radius_scale * clear * core;
                     let rb = 0.034 * thigh_s * settings.calves.contact_radius_scale * clear * core;
                     let sa = (0.052 * thigh_s * settings.calves.contact_radius_scale * clear * 0.88).max(ra);
@@ -286,22 +294,22 @@ impl SoftTissueState {
                     if (torso_only && !s.is_torso) || (s.skip_side != 0 && s.skip_side == arm_side) {
                         continue;
                     }
-                let (cl, t) = closest_point_on_segment_t(pt, s.a, s.b);
-                let rad = if use_skin {
-                    s.skin_ra + (s.skin_rb - s.skin_ra) * t
-                } else {
-                    s.ra + (s.rb - s.ra) * t
-                };
-                let diff = pt - cl;
-                let d = diff.length();
-                let min_d = probe_r + rad;
-                if d < min_d && d > 1e-4 && (min_d - d) > best_pen {
-                    best_pen = min_d - d;
-                    best_push = (diff / d) * best_pen;
+                    let (cl, t) = closest_point_on_segment_t(pt, s.a, s.b);
+                    let rad = if use_skin {
+                        s.skin_ra + (s.skin_rb - s.skin_ra) * t
+                    } else {
+                        s.ra + (s.rb - s.ra) * t
+                    };
+                    let diff = pt - cl;
+                    let d = diff.length();
+                    let min_d = probe_r + rad;
+                    if d < min_d && d > 1e-4 && (min_d - d) > best_pen {
+                        best_pen = min_d - d;
+                        best_push = (diff / d) * best_pen;
+                    }
                 }
-            }
-            (best_pen, best_push)
-        };
+                (best_pen, best_push)
+            };
 
         let alpha = if apply_dt <= 1e-5 {
             1.0_f32
@@ -500,9 +508,7 @@ impl SoftTissueState {
                         }
                     }
                 }
-                if !tested_any
-                    && let Some(p_el) = j_pos(palette, el)
-                {
+                if !tested_any && let Some(p_el) = j_pos(palette, el) {
                     let pk = p_wr + (p_wr - p_el).normalize_or_zero() * 0.055;
                     let (pen, push) = probe_surfaces(&post_surfaces, pk, r_knuckle, true, arm_side, false);
                     if pen > best_pen {
@@ -572,11 +578,7 @@ impl SoftTissueState {
                 settings.arm_collider_scale,
                 settings.thigh_collider_scale,
                 settings.collider_hinge_trim,
-                [
-                    settings.upper_arms.offset,
-                    settings.thighs.offset,
-                    settings.calves.offset,
-                ],
+                [settings.upper_arms.offset, settings.thighs.offset, settings.calves.offset],
             );
             let copy_vel = |dst: &mut [Option<LimbCapsule>], src: &[Option<LimbCapsule>]| {
                 for (d_opt, s_opt) in dst.iter_mut().zip(src.iter()) {

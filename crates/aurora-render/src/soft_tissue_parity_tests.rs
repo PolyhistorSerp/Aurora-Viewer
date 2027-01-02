@@ -10,14 +10,9 @@ const OBJECT_WGSL: &str = include_str!("shaders/object.wgsl");
 const RT_COMMON_WGSL: &str = include_str!("shaders/rt_common.wgsl");
 
 fn extract_fn<'a>(src: &'a str, signature_prefix: &str) -> &'a str {
-    let start = src
-        .find(signature_prefix)
-        .unwrap_or_else(|| panic!("missing `{signature_prefix}`"));
+    let start = src.find(signature_prefix).unwrap_or_else(|| panic!("missing `{signature_prefix}`"));
     let tail = &src[start..];
-    let end = tail
-        .find("\n}\n")
-        .map(|i| i + 2)
-        .unwrap_or(tail.len());
+    let end = tail.find("\n}\n").map(|i| i + 2).unwrap_or(tail.len());
     &tail[..end]
 }
 
@@ -26,14 +21,32 @@ fn soft_tissue_raster_and_rt_shaders_stay_in_parity() {
     let core_fn = extract_fn(SOFT_TISSUE_WGSL, "fn soft_tissue_skin_core(");
 
     // 1. Both Raster and RT must delegate to the single shared core (no duplicated implementations).
-    assert!(OBJECT_WGSL.contains("soft_tissue_skin_core("), "object.wgsl must delegate to soft_tissue_skin_core");
-    assert!(RT_COMMON_WGSL.contains("soft_tissue_skin_core("), "rt_common.wgsl must delegate to soft_tissue_skin_core");
-    assert!(!OBJECT_WGSL.contains("fn sft_anatomical_layers"), "object.wgsl must not duplicate sft_anatomical_layers");
-    assert!(!RT_COMMON_WGSL.contains("fn sft_rt_anatomical_layers"), "rt_common.wgsl must not duplicate sft_rt_anatomical_layers");
-    assert!(!RT_COMMON_WGSL.contains("fn soft_tissue_skin_rt("), "rt_common.wgsl must not duplicate soft_tissue_skin_rt");
+    assert!(
+        OBJECT_WGSL.contains("soft_tissue_skin_core("),
+        "object.wgsl must delegate to soft_tissue_skin_core"
+    );
+    assert!(
+        RT_COMMON_WGSL.contains("soft_tissue_skin_core("),
+        "rt_common.wgsl must delegate to soft_tissue_skin_core"
+    );
+    assert!(
+        !OBJECT_WGSL.contains("fn sft_anatomical_layers"),
+        "object.wgsl must not duplicate sft_anatomical_layers"
+    );
+    assert!(
+        !RT_COMMON_WGSL.contains("fn sft_rt_anatomical_layers"),
+        "rt_common.wgsl must not duplicate sft_rt_anatomical_layers"
+    );
+    assert!(
+        !RT_COMMON_WGSL.contains("fn soft_tissue_skin_rt("),
+        "rt_common.wgsl must not duplicate soft_tissue_skin_rt"
+    );
 
     // 2. Shared core reads all packed side-buffer slots from physics_data[] (never palettes[]).
-    assert!(!SOFT_TISSUE_WGSL.contains("palettes["), "soft_tissue.wgsl must route joint reads through sft_pal()");
+    assert!(
+        !SOFT_TISSUE_WGSL.contains("palettes["),
+        "soft_tissue.wgsl must route joint reads through sft_pal()"
+    );
     for slot in [1u32, 2, 8, 9, 10, 11, 20, 21, 22, 23, 24, 26, 27, 30, 31, 32] {
         let needle = format!("st_base + {slot}u");
         assert!(core_fn.contains(&needle), "soft_tissue.wgsl missing `{needle}`");

@@ -327,7 +327,12 @@ pub(super) fn groin_pose_elevation(pelvis_rot: Quat, groin_rot: Quat) -> f32 {
     (fwd_norm * 0.55 + up_norm * 0.85).clamp(0.0, 1.0)
 }
 
-pub(super) fn build_groin_materials(settings: &SoftTissueSettings, elev: f32, length: f32, submersion: f32) -> (ZoneMaterial, ZoneMaterial) {
+pub(super) fn build_groin_materials(
+    settings: &SoftTissueSettings,
+    elev: f32,
+    length: f32,
+    submersion: f32,
+) -> (ZoneMaterial, ZoneMaterial) {
     let zt = &settings.groin;
     let drive = (settings.intensity * zt.strength).max(0.0);
     let mass = settings.mass_scale.max(0.25);

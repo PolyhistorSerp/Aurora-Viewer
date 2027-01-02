@@ -458,29 +458,37 @@ pub(crate) fn extract_colliders(
             .map(|m| Mat4::from_cols_array_2d(m).to_scale_rotation_translation().1.normalize())
             .unwrap_or(Quat::IDENTITY)
     };
-    let seg_trim_off =
-        |a: Option<usize>, b: Option<usize>, t0: f32, t1: f32, ra: f32, rb: f32, scale: f32, off: [f32; 3], side: f32| -> Option<LimbCapsule> {
-            let (pa, pb) = capsule_segment(palette, a, b)?;
-            let off_skel = if off == [0.0; 3] {
-                Vec3::ZERO
-            } else {
-                rot_of(a) * Vec3::new(off[0], off[1] * side, off[2])
-            };
-            let pa = pa + off_skel;
-            let pb = pb + off_skel;
-            let s = clearance * scale;
-            let r_a = ra + (rb - ra) * t0;
-            let r_b = ra + (rb - ra) * t1;
-            Some(LimbCapsule {
-                a: pa.lerp(pb, t0),
-                b: pa.lerp(pb, t1),
-                radius_a: r_a * s,
-                radius_b: r_b * s,
-                vel_a: Vec3::ZERO,
-                vel_b: Vec3::ZERO,
-                soft_limb: false,
-            })
+    let seg_trim_off = |a: Option<usize>,
+                        b: Option<usize>,
+                        t0: f32,
+                        t1: f32,
+                        ra: f32,
+                        rb: f32,
+                        scale: f32,
+                        off: [f32; 3],
+                        side: f32|
+     -> Option<LimbCapsule> {
+        let (pa, pb) = capsule_segment(palette, a, b)?;
+        let off_skel = if off == [0.0; 3] {
+            Vec3::ZERO
+        } else {
+            rot_of(a) * Vec3::new(off[0], off[1] * side, off[2])
         };
+        let pa = pa + off_skel;
+        let pb = pb + off_skel;
+        let s = clearance * scale;
+        let r_a = ra + (rb - ra) * t0;
+        let r_b = ra + (rb - ra) * t1;
+        Some(LimbCapsule {
+            a: pa.lerp(pb, t0),
+            b: pa.lerp(pb, t1),
+            radius_a: r_a * s,
+            radius_b: r_b * s,
+            vel_a: Vec3::ZERO,
+            vel_b: Vec3::ZERO,
+            soft_limb: false,
+        })
+    };
     let seg_trim = |a: Option<usize>, b: Option<usize>, t0: f32, t1: f32, ra: f32, rb: f32, scale: f32| -> Option<LimbCapsule> {
         seg_trim_off(a, b, t0, t1, ra, rb, scale, [0.0; 3], 1.0)
     };
@@ -513,20 +521,80 @@ pub(crate) fn extract_colliders(
     let [uarm_off, thigh_off, calf_off] = limb_offsets;
     BodyColliders {
         upper: [
-            seg_trim_off(soft_rig.left_shoulder, soft_rig.left_elbow, 0.06, distal_t1, 0.044, 0.032, arm_scale, uarm_off, 1.0),
-            seg_trim_off(soft_rig.right_shoulder, soft_rig.right_elbow, 0.06, distal_t1, 0.044, 0.032, arm_scale, uarm_off, -1.0),
+            seg_trim_off(
+                soft_rig.left_shoulder,
+                soft_rig.left_elbow,
+                0.06,
+                distal_t1,
+                0.044,
+                0.032,
+                arm_scale,
+                uarm_off,
+                1.0,
+            ),
+            seg_trim_off(
+                soft_rig.right_shoulder,
+                soft_rig.right_elbow,
+                0.06,
+                distal_t1,
+                0.044,
+                0.032,
+                arm_scale,
+                uarm_off,
+                -1.0,
+            ),
             seg_trim(soft_rig.left_elbow, soft_rig.left_wrist, farm_t0, 1.0, 0.032, 0.023, arm_scale),
             seg_trim(soft_rig.right_elbow, soft_rig.right_wrist, farm_t0, 1.0, 0.032, 0.023, arm_scale),
             hand(soft_rig.left_elbow, soft_rig.left_wrist, soft_rig.left_hand_tip),
             hand(soft_rig.right_elbow, soft_rig.right_wrist, soft_rig.right_hand_tip),
         ],
         thighs: [
-            seg_trim_off(soft_rig.left_hip, soft_rig.left_knee, 0.22, distal_t1, 0.064, 0.048, thigh_scale, thigh_off, 1.0),
-            seg_trim_off(soft_rig.right_hip, soft_rig.right_knee, 0.22, distal_t1, 0.064, 0.048, thigh_scale, thigh_off, -1.0),
+            seg_trim_off(
+                soft_rig.left_hip,
+                soft_rig.left_knee,
+                0.22,
+                distal_t1,
+                0.064,
+                0.048,
+                thigh_scale,
+                thigh_off,
+                1.0,
+            ),
+            seg_trim_off(
+                soft_rig.right_hip,
+                soft_rig.right_knee,
+                0.22,
+                distal_t1,
+                0.064,
+                0.048,
+                thigh_scale,
+                thigh_off,
+                -1.0,
+            ),
         ],
         calves: [
-            seg_trim_off(soft_rig.left_knee, soft_rig.left_ankle, calf_t0, 0.98, 0.046, 0.030, thigh_scale, calf_off, 1.0),
-            seg_trim_off(soft_rig.right_knee, soft_rig.right_ankle, calf_t0, 0.98, 0.046, 0.030, thigh_scale, calf_off, -1.0),
+            seg_trim_off(
+                soft_rig.left_knee,
+                soft_rig.left_ankle,
+                calf_t0,
+                0.98,
+                0.046,
+                0.030,
+                thigh_scale,
+                calf_off,
+                1.0,
+            ),
+            seg_trim_off(
+                soft_rig.right_knee,
+                soft_rig.right_ankle,
+                calf_t0,
+                0.98,
+                0.046,
+                0.030,
+                thigh_scale,
+                calf_off,
+                -1.0,
+            ),
         ],
         torso: seg_trim(Some(soft_rig.parents[1]), Some(soft_rig.parents[0]), 0.06, 1.0, 0.106, 0.114, 1.0),
         fingers: [

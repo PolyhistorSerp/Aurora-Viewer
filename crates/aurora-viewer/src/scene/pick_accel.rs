@@ -393,14 +393,7 @@ impl Accel {
     /// Visit every triangle of `indices` whose bounding box overlaps
     /// `min`..`max` (object space), for close-range soft-tissue and appendage
     /// Euclidean surface contact queries.
-    pub fn for_each_in_box(
-        &self,
-        positions: &[[f32; 3]],
-        indices: &[u16],
-        min: Vec3,
-        max: Vec3,
-        mut visit: impl FnMut(Vec3, Vec3, Vec3),
-    ) {
+    pub fn for_each_in_box(&self, positions: &[[f32; 3]], indices: &[u16], min: Vec3, max: Vec3, mut visit: impl FnMut(Vec3, Vec3, Vec3)) {
         let pad = 1e-4 * (min.abs().max(max.abs()).max_element() + self.extent);
         let q_min = min - Vec3::splat(pad);
         let q_max = max + Vec3::splat(pad);

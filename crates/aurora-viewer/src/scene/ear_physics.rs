@@ -98,9 +98,21 @@ impl Default for EarChainSettings {
 
 impl EarChainSettings {
     pub fn sanitize(&mut self) {
-        self.strength = if self.strength.is_finite() { self.strength.clamp(0.0, 2.0) } else { 1.0 };
-        self.stiffness = if self.stiffness.is_finite() { self.stiffness.clamp(0.10, 1.0) } else { 0.58 };
-        self.damping = if self.damping.is_finite() { self.damping.clamp(0.20, 0.98) } else { 0.62 };
+        self.strength = if self.strength.is_finite() {
+            self.strength.clamp(0.0, 2.0)
+        } else {
+            1.0
+        };
+        self.stiffness = if self.stiffness.is_finite() {
+            self.stiffness.clamp(0.10, 1.0)
+        } else {
+            0.58
+        };
+        self.damping = if self.damping.is_finite() {
+            self.damping.clamp(0.20, 0.98)
+        } else {
+            0.62
+        };
         self.radius_scale = if self.radius_scale.is_finite() {
             self.radius_scale.clamp(0.40, 2.20)
         } else {
@@ -239,10 +251,7 @@ impl AppendageMeshMetrics {
             }
 
             fn finalize(&self, neutral: &[Mat4], default_tip: Vec3) -> ChainMetrics<N> {
-                let active_links = self.has_mesh[..self.count]
-                    .iter()
-                    .rposition(|&h| h)
-                    .map_or(0, |i| i + 1);
+                let active_links = self.has_mesh[..self.count].iter().rposition(|&h| h).map_or(0, |i| i + 1);
                 if active_links == 0 {
                     return ChainMetrics::default();
                 }
@@ -406,10 +415,7 @@ impl EarRig {
             desc
         };
 
-        let descendants = [
-            [collect_desc(l1), collect_desc(l2)],
-            [collect_desc(r1), collect_desc(r2)],
-        ];
+        let descendants = [[collect_desc(l1), collect_desc(l2)], [collect_desc(r1), collect_desc(r2)]];
 
         Some(Self {
             head,
@@ -604,8 +610,7 @@ impl EarState {
                     let k_i = k_base * (1.12 - 0.28 * frac);
                     let c_i = c_base * (1.05 - 0.15 * frac);
                     let rel_root = anim_nodes[i];
-                    let inertial_acc = (-root_vel_skel - root_ang_skel.cross(rel_root))
-                        * (1.85 * drive_boost * len_ratio.sqrt() * frac);
+                    let inertial_acc = (-root_vel_skel - root_ang_skel.cross(rel_root)) * (1.85 * drive_boost * len_ratio.sqrt() * frac);
                     let grav_acc = grav_skel * (0.16 * drive_boost * len_ratio * frac * frac);
                     let spring_acc = (anim_nodes[i] - self.nodes[side][i]) * k_i;
                     let acc = spring_acc + inertial_acc + grav_acc - self.vels[side][i] * c_i;
@@ -933,6 +938,9 @@ mod tests {
         let moved_ear2 = Vec3::from_slice(&pal1[er.chains[0][1]][3][..3]);
         let solved_len = ear1_p.distance(moved_ear2);
         assert!(moved_ear2.distance(ear2_p) > 0.002, "extended ear should deflect/sway");
-        assert!((solved_len - orig_len).abs() < 1e-4, "bone length must stay exact: {solved_len} vs {orig_len}");
+        assert!(
+            (solved_len - orig_len).abs() < 1e-4,
+            "bone length must stay exact: {solved_len} vs {orig_len}"
+        );
     }
 }

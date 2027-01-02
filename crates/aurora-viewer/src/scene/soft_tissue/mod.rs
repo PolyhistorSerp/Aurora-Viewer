@@ -58,13 +58,12 @@ use face::{face_zone_tuning, sample_face_geometry};
 #[cfg(test)]
 use groin::{build_groin_materials, groin_pose_elevation, resolve_groin_collisions, step_groin_oscillator};
 use rig::{capsule_segment, closest_point_on_segment_t, extract_colliders, groin_segment_closest, joint_world};
-use solver::{
-    build_extra_materials, build_local_deform_matrix, build_materials, compute_extra_anchors, compute_glute_anchors,
-    effective_anchors, effective_gravity_local, extra_zone_geometry, extra_zone_tuning, glute_cheek_offset,
-    outer_product, smooth_contact_mat3, smooth_contact_scalar, smooth_contact_vec, soft_bound_vec, static_equilibrium,
-    step_zone,
-};
 pub use settings::*;
+use solver::{
+    build_extra_materials, build_local_deform_matrix, build_materials, compute_extra_anchors, compute_glute_anchors, effective_anchors,
+    effective_gravity_local, extra_zone_geometry, extra_zone_tuning, glute_cheek_offset, outer_product, smooth_contact_mat3,
+    smooth_contact_scalar, smooth_contact_vec, soft_bound_vec, static_equilibrium, step_zone,
+};
 
 /// Active traveling surface wave (from a slap, fast impact, or mouse tap).
 #[derive(Clone, Copy, Debug, Default)]
@@ -475,11 +474,7 @@ impl SoftTissueState {
             settings.arm_collider_scale,
             settings.thigh_collider_scale,
             settings.collider_hinge_trim,
-            [
-                settings.upper_arms.offset,
-                settings.thighs.offset,
-                settings.calves.offset,
-            ],
+            [settings.upper_arms.offset, settings.thighs.offset, settings.calves.offset],
         );
         if let (Some(prev_c), Some(prev_t)) = (self.prev_own_colliders, self.prev_collider_t) {
             let dt = (t_now - prev_t) as f32;

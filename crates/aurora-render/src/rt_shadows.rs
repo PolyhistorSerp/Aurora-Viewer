@@ -2546,7 +2546,18 @@ pub(crate) fn gather(
     }
     let budget = pose_budget(ceiling);
     let ceiling = ceiling_at(frame, pose_every(), ceiling);
-    choose_rebuilds_with_physics_channels(palettes, written, &tracker.physics_body, &tracker.physics_extra, camera, tracker.own, ceiling, budget, &mut tracker.skeletons, out);
+    choose_rebuilds_with_physics_channels(
+        palettes,
+        written,
+        &tracker.physics_body,
+        &tracker.physics_extra,
+        camera,
+        tracker.own,
+        ceiling,
+        budget,
+        &mut tracker.skeletons,
+        out,
+    );
     out.fibers = fiber_places(&tracker.skeletons, palettes, camera);
     written.clear();
     tracker.spent[0] += started.elapsed().as_micros() as u64;
@@ -2558,10 +2569,7 @@ impl PoseTracker {
     /// where its levels that wait were built (m): 0 when none waits,
     /// infinite when one was never built.
     #[allow(dead_code)]
-    pub(crate) fn set_physics_body(
-        &mut self,
-        blocks: &[(u32, [[[f32; 4]; 4]; crate::types::AVATAR_SOFT_TISSUE_ENTRIES as usize])],
-    ) {
+    pub(crate) fn set_physics_body(&mut self, blocks: &[(u32, [[[f32; 4]; 4]; crate::types::AVATAR_SOFT_TISSUE_ENTRIES as usize])]) {
         self.set_physics_soft_tissue(blocks, &[]);
     }
 
@@ -2852,18 +2860,12 @@ fn choose_rebuilds_with_physics_channels(
         let slot = key / stride as u32;
         let body_jump = if rebuild && s.built && s.first & flags::SKINNED != 0 {
             let bj = match (s.built_body.as_deref(), physics_body.get(&slot).map(|b| b.as_ref())) {
-                (Some(built), Some(now)) => built
-                    .iter()
-                    .zip(now)
-                    .fold(0.0f32, |d, (a, b)| d.max(soft_tissue_drift(a, b))),
+                (Some(built), Some(now)) => built.iter().zip(now).fold(0.0f32, |d, (a, b)| d.max(soft_tissue_drift(a, b))),
                 (None, Some(_)) | (Some(_), None) => SOFT_TISSUE_REACH,
                 (None, None) => 0.0,
             };
             let ej = match (s.built_extra.as_deref(), physics_extra.get(&slot).map(|b| b.as_ref())) {
-                (Some(built), Some(now)) => built
-                    .iter()
-                    .zip(now)
-                    .fold(0.0f32, |d, (a, b)| d.max(soft_tissue_drift(a, b))),
+                (Some(built), Some(now)) => built.iter().zip(now).fold(0.0f32, |d, (a, b)| d.max(soft_tissue_drift(a, b))),
                 (None, Some(_)) | (Some(_), None) => SOFT_TISSUE_REACH,
                 (None, None) => 0.0,
             };
@@ -2871,7 +2873,11 @@ fn choose_rebuilds_with_physics_channels(
         } else {
             0.0
         };
-        let jump = if rebuild { s.jump(joints_of(key)).max(body_jump).min(PACE_UNKNOWN) } else { 0.0 };
+        let jump = if rebuild {
+            s.jump(joints_of(key)).max(body_jump).min(PACE_UNKNOWN)
+        } else {
+            0.0
+        };
         motion.pace = motion.pace.max(s.paced(jump));
         motion.body = body_of(key, rigged.binary_search(&slot).is_ok());
         if rebuild {
@@ -12283,7 +12289,14 @@ fn rule(v: vec4<f32>) -> f32 {{
         let mut skels = BTreeMap::new();
         let mut s = Skeleton::default();
         s.first = flags::SKINNED;
-        s.faces.push(Posed { record: 1, first_index: 0, index_count: 3, base_vertex: 0, opaque: true, strands: false });
+        s.faces.push(Posed {
+            record: 1,
+            first_index: 0,
+            index_count: 3,
+            base_vertex: 0,
+            opaque: true,
+            strands: false,
+        });
         s.models.push(glam::Mat4::IDENTITY.to_cols_array_2d());
         s.vertices = 3;
         skels.insert(0, s);
@@ -12294,18 +12307,51 @@ fn rule(v: vec4<f32>) -> f32 {{
         body.insert(0, Box::new(block));
 
         let mut out = Faces::default();
-        choose_rebuilds_with_physics(&palettes, &[], &body, glam::Vec3::ZERO, None, NEAREST_VERTICES, POSED_VERTICES, &mut skels, &mut out);
+        choose_rebuilds_with_physics(
+            &palettes,
+            &[],
+            &body,
+            glam::Vec3::ZERO,
+            None,
+            NEAREST_VERTICES,
+            POSED_VERTICES,
+            &mut skels,
+            &mut out,
+        );
         assert!(out.groups[0].rebuild, "initial build");
 
         out = Faces::default();
-        choose_rebuilds_with_physics(&palettes, &[], &body, glam::Vec3::ZERO, None, NEAREST_VERTICES, POSED_VERTICES, &mut skels, &mut out);
+        choose_rebuilds_with_physics(
+            &palettes,
+            &[],
+            &body,
+            glam::Vec3::ZERO,
+            None,
+            NEAREST_VERTICES,
+            POSED_VERTICES,
+            &mut skels,
+            &mut out,
+        );
         assert!(!out.groups[0].rebuild, "unchanged side-buffer keeps level");
 
         block[2][0][0] = 0.04;
         body.insert(0, Box::new(block));
         out = Faces::default();
-        choose_rebuilds_with_physics(&palettes, &[], &body, glam::Vec3::ZERO, None, NEAREST_VERTICES, POSED_VERTICES, &mut skels, &mut out);
-        assert!(out.groups[0].rebuild, "soft-tissue side-buffer ripple triggers rebuild even when palette is untouched");
+        choose_rebuilds_with_physics(
+            &palettes,
+            &[],
+            &body,
+            glam::Vec3::ZERO,
+            None,
+            NEAREST_VERTICES,
+            POSED_VERTICES,
+            &mut skels,
+            &mut out,
+        );
+        assert!(
+            out.groups[0].rebuild,
+            "soft-tissue side-buffer ripple triggers rebuild even when palette is untouched"
+        );
     }
 
     #[test]

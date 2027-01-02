@@ -202,9 +202,9 @@ pub mod oit_stochastic;
 mod outside;
 pub mod pacing;
 mod packet;
-mod physics_buffer;
 pub mod panorama;
 mod part_pick;
+mod physics_buffer;
 mod pick;
 pub mod pipeline_cache;
 #[cfg(test)]
@@ -571,9 +571,8 @@ pub(crate) fn object_raw_wgsl() -> &'static str {
 }
 
 /// soft_tissue.wgsl + object.wgsl together, built once (same pattern as [`COMMON_SHADER`]).
-static OBJECT_WGSL: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
-    [crate::soft_tissue_wgsl(), crate::object_raw_wgsl()].join("\n")
-});
+static OBJECT_WGSL: std::sync::LazyLock<String> =
+    std::sync::LazyLock::new(|| [crate::soft_tissue_wgsl(), crate::object_raw_wgsl()].join("\n"));
 
 /// The baked soft_tissue.wgsl + object.wgsl module.
 #[inline(never)]

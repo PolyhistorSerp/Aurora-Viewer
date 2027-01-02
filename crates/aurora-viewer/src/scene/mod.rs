@@ -73,6 +73,7 @@ mod blender_live;
 pub mod body_physics;
 mod bokeh_lights;
 pub mod build_hologram;
+pub mod collider_bank;
 pub mod complexity;
 pub mod creation_preview;
 pub mod debris_textures;
@@ -80,6 +81,7 @@ pub(crate) mod default_motions;
 pub mod describe;
 pub mod draw_limits;
 pub mod drawn;
+pub mod ear_physics;
 pub mod edge_fade;
 pub mod face_pattern;
 pub mod fetch_priority;
@@ -143,10 +145,7 @@ mod shown_bakes;
 mod skin_binds;
 pub mod snow_detail;
 pub mod snow_trail;
-pub mod collider_bank;
 pub mod soft_tissue;
-pub mod ear_physics;
-mod tail_physics;
 pub mod sound_occlusion;
 pub mod sound_reverb;
 pub mod sounds;
@@ -156,6 +155,7 @@ pub mod surface_area;
 mod sync_check;
 mod sync_plan;
 mod sync_slow;
+mod tail_physics;
 pub mod thunder;
 mod tree_detail;
 pub mod tumbleweeds;
@@ -6911,8 +6911,8 @@ impl Scene {
             Some(model * Mat4::from_cols_array_2d(p) * Mat4::from_cols_array_2d(&b.inverse_bind))
         })?;
         let st_active = self.soft_tissue.tier == soft_tissue::SoftTissueTier::ModalRom
-                && self.soft_tissue.active()
-                && self.soft_tissue_states.contains_key(&id);
+            && self.soft_tissue.active()
+            && self.soft_tissue_states.contains_key(&id);
         if st_active {
             r += aurora_render::SOFT_TISSUE_MARGIN;
         }
@@ -9086,8 +9086,8 @@ impl Scene {
                 );
                 if let Some(job) = physics {
                     let in_poser = motions.poser.is_some();
-                    let run_body = !in_poser
-                        || (soft_tissue_settings.active() && soft_tissue_settings.active_in_poser && job.is_enhanced());
+                    let run_body =
+                        !in_poser || (soft_tissue_settings.active() && soft_tissue_settings.active_in_poser && job.is_enhanced());
                     if run_body {
                         let locked = if in_poser {
                             self.poser_locked_zones.get(owner).copied().unwrap_or(0)
@@ -9172,13 +9172,10 @@ impl Scene {
             .replace(now)
             .map(|t| now.saturating_duration_since(t).as_secs_f32())
             .filter(|dt| (0.002..=0.15).contains(dt));
-        let need_world_colliders = (self.soft_tissue.active()
-            && self.soft_tissue.collisions_enabled
-            && self.soft_tissue.other_avatar_collisions)
-            || (self.soft_tissue.tail.enabled && self.soft_tissue.tail.other_avatar_collision);
-        if need_world_colliders
-            && let Some(soft_rig) = self.soft_tissue_rig.as_deref()
-        {
+        let need_world_colliders =
+            (self.soft_tissue.active() && self.soft_tissue.collisions_enabled && self.soft_tissue.other_avatar_collisions)
+                || (self.soft_tissue.tail.enabled && self.soft_tissue.tail.other_avatar_collision);
+        if need_world_colliders && let Some(soft_rig) = self.soft_tissue_rig.as_deref() {
             let snap = self.soft_tissue.snap_guard_m;
             for &(owner, slot) in &posed {
                 if !self.motions.get(&owner).is_some_and(|m| !m.control) {
@@ -9567,17 +9564,10 @@ impl Scene {
                         let members_snapshot = s.members.clone();
                         let ready_now = members_snapshot
                             .iter()
-                            .filter(|&&i| {
-                                self.gpu
-                                    .get(i)
-                                    .and_then(|g| g.geom)
-                                    .and_then(|k| self.geom_ready(&k))
-                                    .is_some()
-                            })
+                            .filter(|&&i| self.gpu.get(i).and_then(|g| g.geom).and_then(|k| self.geom_ready(&k)).is_some())
                             .count();
                         if ready_now != prev_ready {
-                            let (measured, counted) =
-                                self.measure_avatar_appendages(world, &base, &members_snapshot);
+                            let (measured, counted) = self.measure_avatar_appendages(world, &base, &members_snapshot);
                             if let Some(sk) = self.skeletons.get_mut(&owner) {
                                 sk.appendages = measured;
                                 sk.appendage_ready_geoms = counted;
@@ -9723,11 +9713,7 @@ impl Scene {
                 continue;
             };
             let skin_ref: &aurora_assets::SkinInfo = skin;
-            let geom = self
-                .gpu
-                .get(i)
-                .and_then(|g| g.geom)
-                .and_then(|k| self.geom_ready(&k));
+            let geom = self.gpu.get(i).and_then(|g| g.geom).and_then(|k| self.geom_ready(&k));
             if geom.is_some() {
                 ready_count += 1;
             } else {
@@ -9962,11 +9948,7 @@ impl Scene {
         let distance = position.distance(eye);
         let is_impostor = !prioritized && self.far_avatars.contains_key(&idx);
 
-        let skel_appendages = self
-            .skeletons
-            .get(&owner)
-            .map(|s| s.appendages)
-            .unwrap_or_default();
+        let skel_appendages = self.skeletons.get(&owner).map(|s| s.appendages).unwrap_or_default();
         let in_appendage_range = is_self || phys_exception == 1 || distance <= self.soft_tissue.max_distance;
         let want_tail = self.tail_rig.is_some()
             && !is_impostor
@@ -9979,10 +9961,7 @@ impl Scene {
             && self.soft_tissue.tail.ears.active_for_with_override(is_self, phys_exception)
             && skel_appendages.has_active_ears();
         let tail = if want_tail || want_ears {
-            let mut st = self
-                .tail_states
-                .remove(&owner)
-                .unwrap_or_else(|| tail_physics::TailState::new(now));
+            let mut st = self.tail_states.remove(&owner).unwrap_or_else(|| tail_physics::TailState::new(now));
             st.set_appendage_metrics(skel_appendages, want_tail, want_ears);
             Some(st)
         } else {
@@ -10220,12 +10199,7 @@ impl PhysicsJob {
         now: Instant,
         owner: Uuid,
         world_colliders: &[(Uuid, Vec3, Vec<soft_tissue::LimbCapsule>)],
-        mut world_surface_query: impl FnMut(
-            (Vec3, Quat),
-            &[collider_bank::WorldSurfaceProbe],
-            bool,
-            &mut Vec<soft_tissue::ContactPlane>,
-        ),
+        mut world_surface_query: impl FnMut((Vec3, Quat), &[collider_bank::WorldSurfaceProbe], bool, &mut Vec<soft_tissue::ContactPlane>),
         palette: &mut [[[f32; 4]; 4]],
     ) {
         let mut enhanced_colliders_ready = false;
@@ -10264,14 +10238,7 @@ impl PhysicsJob {
                             state.update(physics_rig, soft_rig, params, &effective, now, self.skel_root, palette);
                             enhanced_colliders_ready = true;
                         }
-                        state.collect_external_avatars(
-                            soft_rig,
-                            &effective,
-                            self.skel_root,
-                            owner,
-                            world_colliders,
-                            palette,
-                        );
+                        state.collect_external_avatars(soft_rig, &effective, self.skel_root, owner, world_colliders, palette);
                         if effective.collisions_enabled && effective.world_collisions {
                             state.build_world_surface_probes(soft_rig, &effective, self.skel_root, palette, &mut probes_scratch);
                             planes_scratch.clear();
@@ -10336,13 +10303,7 @@ impl PhysicsJob {
 
                 if active_tail {
                     if soft_settings.tail.world_collision {
-                        tail_state.build_world_surface_probes(
-                            tail_rig,
-                            &soft_settings.tail,
-                            self.skel_root,
-                            palette,
-                            &mut probes_scratch,
-                        );
+                        tail_state.build_world_surface_probes(tail_rig, &soft_settings.tail, self.skel_root, palette, &mut probes_scratch);
                         planes_scratch.clear();
                         world_surface_query(self.skel_root, &probes_scratch, !skip_tail_objects, &mut planes_scratch);
                         for plane in &planes_scratch {

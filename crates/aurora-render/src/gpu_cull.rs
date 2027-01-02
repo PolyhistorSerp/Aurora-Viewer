@@ -45,8 +45,7 @@ use glam::{Mat4, Vec3, Vec3A, Vec4};
 use crate::gpu_alloc::{Backoff, fallback_capacities, grow_upload_buffer, try_buffer};
 use crate::shadow_cull::{SHADOW_PLANES, casts_into, merged_from_finer};
 use crate::types::{
-    AVATAR_SNOW, AVATAR_SNOW_MARK, AVATAR_WATER, AVATAR_WET_JOINTS, DrawIndexedIndirect, PALETTE_STRIDE,
-    SKELETON_ANCHOR, SkinBind,
+    AVATAR_SNOW, AVATAR_SNOW_MARK, AVATAR_WATER, AVATAR_WET_JOINTS, DrawIndexedIndirect, PALETTE_STRIDE, SKELETON_ANCHOR, SkinBind,
 };
 use crate::writes::GpuWrites;
 
@@ -3263,7 +3262,6 @@ mod tests {
         palettes[3] = Mat4::from_translation(Vec3::new(0.0, 500.0, 0.0)).to_cols_array_2d();
         assert_eq!(mesh.world_sphere(&palettes, &binds, &boxes), rest);
     }
-
 
     #[test]
     fn posed_spheres_match_the_eight_corners_bit_for_bit() {

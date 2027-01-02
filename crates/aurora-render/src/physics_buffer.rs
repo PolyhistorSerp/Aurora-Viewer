@@ -297,27 +297,16 @@ mod tests {
     use super::*;
 
     fn mat_tag(v: f32) -> [[f32; 4]; 4] {
-        [
-            [v, 0.0, 0.0, 0.0],
-            [0.0, v, 0.0, 0.0],
-            [0.0, 0.0, v, 0.0],
-            [0.0, 0.0, 0.0, 1.0],
-        ]
+        [[v, 0.0, 0.0, 0.0], [0.0, v, 0.0, 0.0], [0.0, 0.0, v, 0.0], [0.0, 0.0, 0.0, 1.0]]
     }
 
     fn u32_col(m: &[[f32; 4]; 4], col: usize) -> [u32; 4] {
-        [
-            m[col][0].to_bits(),
-            m[col][1].to_bits(),
-            m[col][2].to_bits(),
-            m[col][3].to_bits(),
-        ]
+        [m[col][0].to_bits(), m[col][1].to_bits(), m[col][2].to_bits(), m[col][3].to_bits()]
     }
 
     #[test]
     fn pack_channels_empty_clears_history_and_returns_false() {
-        let mut prev: [HashMap<u32, Vec<[[f32; 4]; 4]>>; PHYSICS_CHANNEL_COUNT] =
-            std::array::from_fn(|_| HashMap::new());
+        let mut prev: [HashMap<u32, Vec<[[f32; 4]; 4]>>; PHYSICS_CHANNEL_COUNT] = std::array::from_fn(|_| HashMap::new());
         prev[0].insert(0, vec![mat_tag(1.0); 2]);
         let mut out = vec![mat_tag(9.0)];
         let ok = pack_channels(4, &[PhysicsChannelSlice::EMPTY; PHYSICS_CHANNEL_COUNT], &mut prev, &mut out);
@@ -328,13 +317,15 @@ mod tests {
 
     #[test]
     fn pack_channels_body_header_and_prev_history() {
-        let mut prev: [HashMap<u32, Vec<[[f32; 4]; 4]>>; PHYSICS_CHANNEL_COUNT] =
-            std::array::from_fn(|_| HashMap::new());
+        let mut prev: [HashMap<u32, Vec<[[f32; 4]; 4]>>; PHYSICS_CHANNEL_COUNT] = std::array::from_fn(|_| HashMap::new());
         let mut out = Vec::new();
 
         let b1 = [mat_tag(1.0), mat_tag(2.0)];
         let ch = [
-            PhysicsChannelSlice { stride_mats: 2, blocks: &[(3, &b1)] },
+            PhysicsChannelSlice {
+                stride_mats: 2,
+                blocks: &[(3, &b1)],
+            },
             PhysicsChannelSlice::EMPTY,
             PhysicsChannelSlice::EMPTY,
             PhysicsChannelSlice::EMPTY,
@@ -355,7 +346,10 @@ mod tests {
         // Second frame puts new data in curr and frame-1 data in prev.
         let b2 = [mat_tag(7.0), mat_tag(8.0)];
         let ch2 = [
-            PhysicsChannelSlice { stride_mats: 2, blocks: &[(3, &b2)] },
+            PhysicsChannelSlice {
+                stride_mats: 2,
+                blocks: &[(3, &b2)],
+            },
             PhysicsChannelSlice::EMPTY,
             PhysicsChannelSlice::EMPTY,
             PhysicsChannelSlice::EMPTY,
@@ -367,8 +361,7 @@ mod tests {
 
     #[test]
     fn pack_channels_multi_channel_independent_strides_and_directory_lanes() {
-        let mut prev: [HashMap<u32, Vec<[[f32; 4]; 4]>>; PHYSICS_CHANNEL_COUNT] =
-            std::array::from_fn(|_| HashMap::new());
+        let mut prev: [HashMap<u32, Vec<[[f32; 4]; 4]>>; PHYSICS_CHANNEL_COUNT] = std::array::from_fn(|_| HashMap::new());
         let mut out = Vec::new();
 
         let body_a = [mat_tag(10.0), mat_tag(11.0)];
@@ -376,9 +369,18 @@ mod tests {
         let strand_a = [mat_tag(30.0)];
 
         let ch = [
-            PhysicsChannelSlice { stride_mats: 2, blocks: &[(1, &body_a)] },
-            PhysicsChannelSlice { stride_mats: 3, blocks: &[(6, &extra_b)] },
-            PhysicsChannelSlice { stride_mats: 1, blocks: &[(1, &strand_a)] },
+            PhysicsChannelSlice {
+                stride_mats: 2,
+                blocks: &[(1, &body_a)],
+            },
+            PhysicsChannelSlice {
+                stride_mats: 3,
+                blocks: &[(6, &extra_b)],
+            },
+            PhysicsChannelSlice {
+                stride_mats: 1,
+                blocks: &[(1, &strand_a)],
+            },
             PhysicsChannelSlice::EMPTY,
         ];
         assert!(pack_channels(8, &ch, &mut prev, &mut out));
@@ -408,14 +410,16 @@ mod tests {
 
     #[test]
     fn pack_channels_out_of_range_and_stride_change_are_safe() {
-        let mut prev: [HashMap<u32, Vec<[[f32; 4]; 4]>>; PHYSICS_CHANNEL_COUNT] =
-            std::array::from_fn(|_| HashMap::new());
+        let mut prev: [HashMap<u32, Vec<[[f32; 4]; 4]>>; PHYSICS_CHANNEL_COUNT] = std::array::from_fn(|_| HashMap::new());
         let mut out = Vec::new();
 
         let bad = [mat_tag(99.0)];
         let good = [mat_tag(4.0), mat_tag(5.0)];
         let ch = [
-            PhysicsChannelSlice { stride_mats: 2, blocks: &[(9, &good), (2, &bad), (1, &good)] },
+            PhysicsChannelSlice {
+                stride_mats: 2,
+                blocks: &[(9, &good), (2, &bad), (1, &good)],
+            },
             PhysicsChannelSlice::EMPTY,
             PhysicsChannelSlice::EMPTY,
             PhysicsChannelSlice::EMPTY,
@@ -430,7 +434,10 @@ mod tests {
         // Changing stride for slot 1 on next frame reseeds prev from curr safely.
         let wider = [mat_tag(40.0), mat_tag(50.0), mat_tag(60.0)];
         let ch_wide = [
-            PhysicsChannelSlice { stride_mats: 3, blocks: &[(1, &wider)] },
+            PhysicsChannelSlice {
+                stride_mats: 3,
+                blocks: &[(1, &wider)],
+            },
             PhysicsChannelSlice::EMPTY,
             PhysicsChannelSlice::EMPTY,
             PhysicsChannelSlice::EMPTY,

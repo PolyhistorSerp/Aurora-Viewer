@@ -251,14 +251,7 @@ impl AvatarColliderBank {
     }
 }
 
-fn push_out_capsule(
-    p: &mut Vec3,
-    r: f32,
-    cap: &LimbCapsule,
-    normal_acc: &mut Vec3,
-    max_pen: &mut f32,
-    hit: &mut bool,
-) {
+fn push_out_capsule(p: &mut Vec3, r: f32, cap: &LimbCapsule, normal_acc: &mut Vec3, max_pen: &mut f32, hit: &mut bool) {
     let (cp, cap_r) = closest_point_on_capsule(*p, cap);
     let min_d = cap_r + r;
     let diff = *p - cp;
@@ -380,11 +373,7 @@ pub fn resolve_surface_normal(probe_w: Vec3, core_w: Vec3, cp_w: Vec3, tri_n_w: 
     let delta = probe_w - cp_w;
     let dist = delta.length();
     if dist <= 1e-5 {
-        return if (core_w - cp_w).dot(tri_n_w) < -1e-4 {
-            -tri_n_w
-        } else {
-            tri_n_w
-        };
+        return if (core_w - cp_w).dot(tri_n_w) < -1e-4 { -tri_n_w } else { tri_n_w };
     }
     let radial = delta / dist;
     if delta.dot(tri_n_w) >= 0.0 {

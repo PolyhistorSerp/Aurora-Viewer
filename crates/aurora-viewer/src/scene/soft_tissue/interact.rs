@@ -191,8 +191,20 @@ impl SoftTissueState {
                 let m_rib = (m + 0.24).clamp(0.76, 0.96);
                 let m_hip = (m + 0.14).clamp(0.68, 0.92);
                 if let Some(t) = self.colliders.torso {
-                    push_cap(&mut out, t.a.lerp(t.b, 0.35), t.b, 0.118 * settings.collision_clearance * m_rib, true);
-                    push_cap(&mut out, t.a, t.a.lerp(t.b, 0.45), 0.110 * settings.collision_clearance * settings.belly.contact_radius_scale.clamp(0.70, 1.45) * m, true);
+                    push_cap(
+                        &mut out,
+                        t.a.lerp(t.b, 0.35),
+                        t.b,
+                        0.118 * settings.collision_clearance * m_rib,
+                        true,
+                    );
+                    push_cap(
+                        &mut out,
+                        t.a,
+                        t.a.lerp(t.b, 0.45),
+                        0.110 * settings.collision_clearance * settings.belly.contact_radius_scale.clamp(0.70, 1.45) * m,
+                        true,
+                    );
                 }
                 push_extra(&mut out, [2, 3], m_hip, true);
                 for cap in self.colliders.upper.iter().flatten() {

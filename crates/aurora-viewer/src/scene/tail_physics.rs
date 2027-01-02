@@ -218,12 +218,7 @@ impl TailRig {
 
     /// Emit world-space 3D preview rings along `mTail1`..`mTail6` and the virtual tip
     /// from the live posed/solved skeleton palette.
-    pub fn preview_rings(
-        &self,
-        palette: &[[[f32; 4]; 4]],
-        root: (Vec3, Quat),
-        radius_scale: f32,
-    ) -> Vec<super::soft_tissue::WorldRing> {
+    pub fn preview_rings(&self, palette: &[[[f32; 4]; 4]], root: (Vec3, Quat), radius_scale: f32) -> Vec<super::soft_tissue::WorldRing> {
         let Some((nodes_skel, _, _)) = sample_animated_chain(self, palette) else {
             return Vec::new();
         };
@@ -275,12 +270,7 @@ impl TailState {
         }
     }
 
-    pub fn set_appendage_metrics(
-        &mut self,
-        metrics: super::ear_physics::AppendageMeshMetrics,
-        run_tail_chain: bool,
-        run_ear_chains: bool,
-    ) {
+    pub fn set_appendage_metrics(&mut self, metrics: super::ear_physics::AppendageMeshMetrics, run_tail_chain: bool, run_ear_chains: bool) {
         self.metrics = metrics;
         self.run_tail_chain = run_tail_chain;
         self.run_ear_chains = run_ear_chains;
@@ -378,11 +368,7 @@ impl TailState {
             }
             if self.initialized {
                 let sim_w = root.0 + root.1 * self.nodes[i];
-                let core_sim_w = if i == 0 {
-                    core_anim_w
-                } else {
-                    root.0 + root.1 * self.nodes[i - 1]
-                };
+                let core_sim_w = if i == 0 { core_anim_w } else { root.0 + root.1 * self.nodes[i - 1] };
                 if sim_w.is_finite()
                     && core_sim_w.is_finite()
                     && sim_w.distance_squared(anim_w) > 0.03 * 0.03
@@ -500,10 +486,7 @@ impl TailState {
             .map(|prev| now.saturating_duration_since(prev).as_secs_f32())
             .unwrap_or(SUBSTEP_DT);
 
-        let root_jump = self
-            .prev_root
-            .map(|(p, _)| p.distance(root.0))
-            .unwrap_or(0.0);
+        let root_jump = self.prev_root.map(|(p, _)| p.distance(root.0)).unwrap_or(0.0);
         let node_jump = if self.initialized {
             self.nodes[0].distance(anim_nodes[0])
         } else {
@@ -721,7 +704,11 @@ fn solve_constraints(
                     Quat::IDENTITY
                 };
                 let transported = (parent_swing * anim_dirs[i - 1]).normalize_or_zero();
-                if transported.length_squared() > 0.5 { transported } else { anim_dirs[i - 1] }
+                if transported.length_squared() > 0.5 {
+                    transported
+                } else {
+                    anim_dirs[i - 1]
+                }
             };
             let dot = dir.dot(ref_dir).clamp(-1.0, 1.0);
             if dot < cos_max {
@@ -769,11 +756,7 @@ fn solve_constraints(
     (hit_normals, hit_pens)
 }
 
-fn apply_solved_chain_to_palette(
-    tail_rig: &TailRig,
-    solved_nodes: &[Vec3],
-    palette: &mut [[[f32; 4]; 4]],
-) {
+fn apply_solved_chain_to_palette(tail_rig: &TailRig, solved_nodes: &[Vec3], palette: &mut [[[f32; 4]; 4]]) {
     let n_joints = tail_rig.joints.len();
     if solved_nodes.len() < n_joints + 1 {
         return;
@@ -926,20 +909,10 @@ mod tests {
         };
         let t0 = Instant::now();
         let mut state = TailState::new(t0);
-        state.step_and_apply(
-            &tail_rig,
-            &settings,
-            t0,
-            (Vec3::ZERO, Quat::IDENTITY),
-            &bank,
-            &mut palette,
-        );
+        state.step_and_apply(&tail_rig, &settings, t0, (Vec3::ZERO, Quat::IDENTITY), &bank, &mut palette);
 
         let solved_mid = Vec3::from_slice(&palette[tail_rig.joints[2]][3][..3]);
-        let (cp, cap_r) = super::super::collider_bank::closest_point_on_capsule(
-            solved_mid,
-            bank.own_body.thighs[0].as_ref().unwrap(),
-        );
+        let (cp, cap_r) = super::super::collider_bank::closest_point_on_capsule(solved_mid, bank.own_body.thighs[0].as_ref().unwrap());
         let dist = solved_mid.distance(cp);
         assert!(
             dist >= cap_r + tail_rig.base_radii[2] - 0.008,
@@ -1001,7 +974,10 @@ mod tests {
         let root = (Vec3::new(10.0, 20.0, 30.0), Quat::IDENTITY);
         let base_rings = tail_rig.preview_rings(&pal, root, 1.0);
         assert_eq!(base_rings.len(), 7);
-        assert!(base_rings[0].radius > base_rings[6].radius, "tail rings must taper from base to tip");
+        assert!(
+            base_rings[0].radius > base_rings[6].radius,
+            "tail rings must taper from base to tip"
+        );
         let wide_rings = tail_rig.preview_rings(&pal, root, 1.5);
         assert!((wide_rings[0].radius - base_rings[0].radius * 1.5).abs() < 1e-5);
     }

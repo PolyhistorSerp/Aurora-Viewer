@@ -96,7 +96,13 @@ impl SoftTissueState {
         self.face_alpha = ((t - self.face_sim_t) / h).clamp(0.0, 1.0) as f32;
     }
 
-    pub(super) fn apply_face_zones(&mut self, soft_rig: &SoftTissueRig, settings: &SoftTissueSettings, palette: &[[[f32; 4]; 4]], apply_dt: f32) {
+    pub(super) fn apply_face_zones(
+        &mut self,
+        soft_rig: &SoftTissueRig,
+        settings: &SoftTissueSettings,
+        palette: &[[[f32; 4]; 4]],
+        apply_dt: f32,
+    ) {
         self.face_valid_mask = 0;
         self.face_preview_valid = false;
         let Some((mut anchors_skel, rots_skel, mut geom, mut shields)) = sample_face_geometry(palette, soft_rig) else {
