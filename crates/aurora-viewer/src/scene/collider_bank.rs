@@ -212,7 +212,7 @@ impl AvatarColliderBank {
                 }
                 let is_local_thin = plane.zone == TAIL_LOCAL_SURFACE_ZONE && n.z < 0.65;
                 let extent = if is_local_thin {
-                    base_extent.min(0.26).max(0.14)
+                    base_extent.clamp(0.14, 0.26)
                 } else {
                     base_extent
                 };

@@ -188,11 +188,11 @@ pub fn show(
                             }
                         });
                     with_tip(combo.response, tr!("soft-tissue-tip-profile"));
-                    if let Some(name) = load_target {
-                        if s.load_profile(&name) {
-                            prof_name = name;
-                            changed = true;
-                        }
+                    if let Some(name) = load_target
+                        && s.load_profile(&name)
+                    {
+                        prof_name = name;
+                        changed = true;
                     }
 
                     ui.add(

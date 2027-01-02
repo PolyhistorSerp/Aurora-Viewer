@@ -716,9 +716,11 @@ fn stage_2c_wearable_headroom_knee_and_bilateral_chest_detuning() {
 }
 #[test]
 fn stage_2a_friends_scope_and_per_avatar_overrides_stay_cohesive_and_honor_worn_layers() {
-    let mut s = SoftTissueSettings::default();
-    s.max_distance = 25.0;
-    s.max_avatars = 4;
+    let mut s = SoftTissueSettings {
+        max_distance: 25.0,
+        max_avatars: 4,
+        ..Default::default()
+    };
 
     // 1. FriendsOnly scope enhances self + nearby friends, leaving non-friends on Legacy.
     s.scope = SoftTissueScope::FriendsOnly;
@@ -785,18 +787,10 @@ fn stage_1b3_channel1_extra_packs_up_to_16_capsules_and_8_planes() {
 
     let pec_c = state.zone_centers_skel[0];
     let pec_r = state.zone_radii_skel[0];
-    for c in &mut state.colliders.upper {
-        *c = None;
-    }
-    for c in &mut state.colliders.fingers {
-        *c = None;
-    }
-    for c in &mut state.colliders.thighs {
-        *c = None;
-    }
-    for c in &mut state.colliders.calves {
-        *c = None;
-    }
+    state.colliders.upper.fill(None);
+    state.colliders.fingers.fill(None);
+    state.colliders.thighs.fill(None);
+    state.colliders.calves.fill(None);
     state.colliders.torso = None;
     state.extra_valid_mask = 0;
     state.face_valid_mask = 0;
@@ -824,7 +818,7 @@ fn stage_1b3_channel1_extra_packs_up_to_16_capsules_and_8_planes() {
         Vec3::Y,
         Vec3::NEG_Y,
         Vec3::Z,
-        Vec3::new(0.7071, 0.7071, 0.0).normalize(),
+        Vec3::new(std::f32::consts::FRAC_1_SQRT_2, std::f32::consts::FRAC_1_SQRT_2, 0.0).normalize(),
     ];
     for (idx, n) in normals.into_iter().enumerate() {
         let z = idx % 4;
@@ -1745,11 +1739,8 @@ fn phase4b_face_zero_rest_drift_lip_press_elven_ears_and_eye_shields() {
 
     // 1. Exact 0.000 mm identity preservation at rest (zero gravity sag, zero lip press, ears off by default).
     assert_eq!(state.face_valid_mask, 0b00_1111, "cheeks, lips & nose active; ears off by default");
-    for fz in 0..4 {
-        assert!(
-            state.face_gpu[fz].disp_skel.length() < 1e-6,
-            "facial zone {fz} must stay strictly 0.000 mm at rest"
-        );
+    for (fz, fg) in state.face_gpu.iter().enumerate().take(4) {
+        assert!(fg.disp_skel.length() < 1e-6, "facial zone {fz} must stay strictly 0.000 mm at rest");
     }
     assert!(
         state.face_shields.lip_press < 1e-6,
@@ -2118,12 +2109,14 @@ fn phase5c_limb_cuff_capsules_and_zone_xyz_offset_shift_rings_cleanly() {
 
 #[test]
 fn phase5d_presets_preserve_fit_calibration_and_reset_fit_restores_defaults() {
-    let mut s = SoftTissueSettings::default();
-    s.collision_clearance = 1.18;
-    s.arm_collider_scale = 0.86;
-    s.thigh_collider_scale = 1.24;
-    s.pose_anticlip_margin = 0.72;
-    s.face_eye_shield_scale = 1.32;
+    let mut s = SoftTissueSettings {
+        collision_clearance: 1.18,
+        arm_collider_scale: 0.86,
+        thigh_collider_scale: 1.24,
+        pose_anticlip_margin: 0.72,
+        face_eye_shield_scale: 1.32,
+        ..Default::default()
+    };
     s.butt.contact_radius_scale = 1.22;
     s.butt.offset = [-0.015, 0.012, 0.045];
     s.cheeks.contact_radius_scale = 0.88;
@@ -2357,9 +2350,11 @@ fn groin_thigh_corridor_lifts_forward_and_tap_is_self_only_with_poser_bit_18() {
 fn groin_gpu_slots_pack_for_self_and_zero_for_others() {
     let (_lib, phys_rig, soft_rig) = rigs();
     let params = Params::fallback(true);
-    let mut s = SoftTissueSettings::default();
-    s.scope = SoftTissueScope::SelfOnly;
-    s.tier = SoftTissueTier::ModalRom;
+    let mut s = SoftTissueSettings {
+        scope: SoftTissueScope::SelfOnly,
+        tier: SoftTissueTier::ModalRom,
+        ..Default::default()
+    };
     s.groin.enabled = true;
 
     let mut st = SoftTissueState::new(Instant::now());
@@ -2479,11 +2474,13 @@ fn poser_active_skips_anticlip_while_keeping_flesh_physics() {
 
 #[test]
 fn profiles_save_load_delete_preserve_host_settings_and_share_arc() {
-    let mut s = SoftTissueSettings::default();
-    s.scope = SoftTissueScope::AllAvatars;
-    s.tier = SoftTissueTier::ModalRom;
-    s.intensity = 1.45;
-    s.support_compression = 0.65;
+    let mut s = SoftTissueSettings {
+        scope: SoftTissueScope::AllAvatars,
+        tier: SoftTissueTier::ModalRom,
+        intensity: 1.45,
+        support_compression: 0.65,
+        ..Default::default()
+    };
     s.chest.offset = [0.012, -0.008, 0.015];
     assert!(s.save_profile("Swimwear"));
     assert_eq!(s.profiles.len(), 1);

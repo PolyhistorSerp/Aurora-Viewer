@@ -528,8 +528,7 @@ impl SoftTissueState {
                 .zip(j_pos(palette, wr))
                 .map(|(pe, pw)| (pw - pe).normalize_or_zero())
                 .unwrap_or(Vec3::NEG_Z);
-            for f in 0..5 {
-                let chain = soft_rig.hand_fingers[side][f];
+            for (f, &chain) in soft_rig.hand_fingers[side].iter().enumerate() {
                 for seg in 0..3 {
                     let slot = 2 + side * 15 + f * 3 + seg;
                     let mut f_dq = Quat::IDENTITY;
@@ -610,7 +609,7 @@ pub(super) fn rotate_subtree_in_palette(rig: &Rig, palette: &mut [[[f32; 4]; 4]]
     }
     let delta = Mat4::from_translation(pivot) * Mat4::from_quat(dq) * Mat4::from_translation(-pivot);
     let len = palette.len().min(rig.parent.len());
-    for j in 0..len {
+    for (j, slot) in palette.iter_mut().enumerate().take(len) {
         let mut cur = Some(j);
         let mut inside = false;
         let mut hops = 0usize;
@@ -626,8 +625,8 @@ pub(super) fn rotate_subtree_in_palette(rig: &Rig, palette: &mut [[[f32; 4]; 4]]
             cur = rig.parent.get(idx).copied().flatten();
         }
         if inside {
-            let m = delta * Mat4::from_cols_array_2d(&palette[j]);
-            palette[j] = m.to_cols_array_2d();
+            let m = delta * Mat4::from_cols_array_2d(&*slot);
+            *slot = m.to_cols_array_2d();
         }
     }
 }
@@ -662,10 +661,10 @@ pub(super) fn rotate_subtree_except_in_palette(
     }
     let delta = Mat4::from_translation(pivot) * Mat4::from_quat(dq) * Mat4::from_translation(-pivot);
     let len = palette.len().min(rig.parent.len());
-    for j in 0..len {
+    for (j, slot) in palette.iter_mut().enumerate().take(len) {
         if is_descendant_of(rig, j, root_joint) && !is_descendant_of(rig, j, excluded_joint) {
-            let m = delta * Mat4::from_cols_array_2d(&palette[j]);
-            palette[j] = m.to_cols_array_2d();
+            let m = delta * Mat4::from_cols_array_2d(&*slot);
+            *slot = m.to_cols_array_2d();
         }
     }
 }
@@ -676,12 +675,12 @@ pub(super) fn translate_palette_except_subtrees(rig: &Rig, palette: &mut [[[f32;
         return;
     }
     let len = palette.len().min(rig.parent.len());
-    for j in 0..len {
+    for (j, slot) in palette.iter_mut().enumerate().take(len) {
         if excluded_roots.iter().flatten().any(|&r| is_descendant_of(rig, j, r)) {
             continue;
         }
-        palette[j][3][0] += offset.x;
-        palette[j][3][1] += offset.y;
-        palette[j][3][2] += offset.z;
+        slot[3][0] += offset.x;
+        slot[3][1] += offset.y;
+        slot[3][2] += offset.z;
     }
 }

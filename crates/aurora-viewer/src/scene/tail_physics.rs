@@ -424,19 +424,20 @@ impl TailState {
         // Probe backward behind mTail1 (-X in skeleton space) for chair backrests and walls.
         let back_world = (root.1 * Vec3::NEG_X).normalize_or_zero();
         let base_world = root.0 + root.1 * anim_nodes[0];
-        if back_world.length_squared() > 0.5 && base_world.is_finite() {
-            if let Some((hit_p, hit_n, hit_v)) = world_probe(base_world, back_world, 0.10, 0.26) {
-                let local_p = inv_rot * (hit_p - root.0);
-                let local_n = (inv_rot * hit_n).normalize_or_zero();
-                let local_v = inv_rot * hit_v;
-                if local_n.length_squared() > 0.5 {
-                    bank.push_plane_dedup(ContactPlane {
-                        point: local_p,
-                        normal: local_n,
-                        velocity: local_v,
-                        zone: 2,
-                    });
-                }
+        if back_world.length_squared() > 0.5
+            && base_world.is_finite()
+            && let Some((hit_p, hit_n, hit_v)) = world_probe(base_world, back_world, 0.10, 0.26)
+        {
+            let local_p = inv_rot * (hit_p - root.0);
+            let local_n = (inv_rot * hit_n).normalize_or_zero();
+            let local_v = inv_rot * hit_v;
+            if local_n.length_squared() > 0.5 {
+                bank.push_plane_dedup(ContactPlane {
+                    point: local_p,
+                    normal: local_n,
+                    velocity: local_v,
+                    zone: 2,
+                });
             }
         }
         if n_nodes >= 3 {

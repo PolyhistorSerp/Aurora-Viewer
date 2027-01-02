@@ -9154,10 +9154,10 @@ impl Scene {
                 match job.state {
                     PhysicsState::None => {}
                     PhysicsState::Legacy(state) => {
-                        self.physics.insert(owner, state);
+                        self.physics.insert(owner, *state);
                     }
                     PhysicsState::Enhanced(state) => {
-                        self.soft_tissue_states.insert(owner, state);
+                        self.soft_tissue_states.insert(owner, *state);
                     }
                 }
                 if let Some(tail_state) = job.tail {
@@ -10033,7 +10033,7 @@ impl Scene {
                 state.hold();
             }
             Some(PhysicsJob {
-                state: PhysicsState::Enhanced(state),
+                state: PhysicsState::Enhanced(Box::new(state)),
                 tail,
                 params: Some(params),
                 legacy_root: (position, rotation),
@@ -10048,7 +10048,7 @@ impl Scene {
                 state.hold();
             }
             Some(PhysicsJob {
-                state: PhysicsState::Legacy(state),
+                state: PhysicsState::Legacy(Box::new(state)),
                 tail,
                 params: Some(params),
                 legacy_root: (position, rotation),
@@ -10167,8 +10167,8 @@ type PoseWork = (
 
 enum PhysicsState {
     None,
-    Legacy(body_physics::BodyPhysics),
-    Enhanced(soft_tissue::SoftTissueState),
+    Legacy(Box<body_physics::BodyPhysics>),
+    Enhanced(Box<soft_tissue::SoftTissueState>),
 }
 
 /// One avatar's body + Bento tail physics, run with its pose.

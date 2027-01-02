@@ -14725,7 +14725,7 @@ impl App {
                 [w as f32, h as f32],
                 self.egui_ctx.pixels_per_point(),
             );
-            self.build.cam = self.world_cam.clone();
+            self.build.cam = self.world_cam;
             if self.build.tool == crate::build::Tool::Edit
                 && self.build.hud_selected(&self.world)
                 && let Some(view) = drag_view
@@ -14757,7 +14757,7 @@ impl App {
                     [w as f32, h as f32],
                     self.egui_ctx.pixels_per_point(),
                 );
-                self.build.cam = self.world_cam.clone();
+                self.build.cam = self.world_cam;
             }
             let over_ui = self.ui_takes_pointer();
             let mods = crate::build::Mods {
@@ -14941,7 +14941,7 @@ impl App {
                     [w as f32, h as f32],
                     self.egui_ctx.pixels_per_point(),
                 );
-                self.build.cam = self.world_cam.clone();
+                self.build.cam = self.world_cam;
             }
             self.scene.update_beacons(&mut self.world, &self.settings.beacons, &cull);
             if studio_view.is_some() {

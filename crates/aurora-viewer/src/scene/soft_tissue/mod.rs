@@ -1,4 +1,4 @@
-// Original copyright notices of the data this file derives values from, from
+// Original copyright notices of the code this file ports or follows, from
 // the Second Life viewer and Firestorm sources (indra/):
 //   newview/character/avatar_skeleton.xml
 //     Copyright (C) Linden Research, Inc. and The Phoenix Firestorm Project, Inc.

@@ -529,7 +529,7 @@ impl SoftTissueSettings {
         let list = std::sync::Arc::make_mut(&mut self.profiles);
         if let Some(existing) = list.iter_mut().find(|p| p.name.eq_ignore_ascii_case(clean)) {
             existing.name = clean.to_owned();
-            existing.settings = Box::new(snap);
+            *existing.settings = snap;
         } else {
             if list.len() >= 12 {
                 return false;

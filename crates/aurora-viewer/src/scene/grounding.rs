@@ -988,13 +988,11 @@ fn terrain_segment_hit_with(
     const STEPS: usize = 8;
     let mut prev: Option<(f32, f32)> = None;
     if let Some(f0) = signed_z(0.0) {
-        if f0 <= 0.0 {
-            if f0 >= -(back_offset + 0.05) {
-                let p0 = start.with_z(start.z - f0);
-                let tn = normal(p0).normalize_or(Vec3::Z);
-                if tn.dot(dir) < -0.15 {
-                    return Some((0.0, p0, tn));
-                }
+        if f0 <= 0.0 && f0 >= -(back_offset + 0.05) {
+            let p0 = start.with_z(start.z - f0);
+            let tn = normal(p0).normalize_or(Vec3::Z);
+            if tn.dot(dir) < -0.15 {
+                return Some((0.0, p0, tn));
             }
         }
         prev = Some((0.0, f0));

@@ -113,6 +113,7 @@ impl SoftTissueState {
     /// Pack the 8-matrix `AVATAR_SOFT_TISSUE` GPU block for Tier 2 WGSL evaluation
     /// (`object.wgsl` + `rt_pose.wgsl`). Returns all zeroes when Tier 2 is inactive
     /// so the shader skips evaluation in a single sentinel check (`m[3][3] != AVATAR_SNOW_MARK`).
+    #[allow(dead_code)]
     pub fn gpu_block(
         &self,
         physics_rig: &PhysicsRig,

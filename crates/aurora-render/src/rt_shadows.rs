@@ -12287,8 +12287,10 @@ fn rule(v: vec4<f32>) -> f32 {{
         let stride = crate::types::PALETTE_STRIDE as usize;
         let palettes = vec![glam::Mat4::IDENTITY.to_cols_array_2d(); stride];
         let mut skels = BTreeMap::new();
-        let mut s = Skeleton::default();
-        s.first = flags::SKINNED;
+        let mut s = Skeleton {
+            first: flags::SKINNED,
+            ..Default::default()
+        };
         s.faces.push(Posed {
             record: 1,
             first_index: 0,
